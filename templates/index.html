@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraceRAG</title>
+  <meta name="description" content="Mesin pencari dokumen lokal dengan jawaban yang dapat dilacak ke halaman sumbernya.">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1 class="wordmark">TraceRAG</h1>
+    <div class="tabs" role="tablist" aria-label="Ruang kerja">
+      <button role="tab" id="tab-query" aria-controls="panel-query" aria-selected="true">Tanya &amp; Lacak</button>
+      <button role="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Peta Pengetahuan</button>
+      <button role="tab" id="tab-eval" aria-controls="panel-eval" aria-selected="false" tabindex="-1">Lab Evaluasi</button>
+    </div>
+    <div class="corpus">
+      <span id="corpus-summary" class="mono">memuat korpus</span>
+      <button id="ingest" class="link-button" type="button">Muat ulang</button>
+    </div>
+  </header>
+
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <main>
+    <section id="panel-query" role="tabpanel" aria-labelledby="tab-query">
+      <form id="query-form" class="ask">
+        <label for="question" class="visually-hidden">Pertanyaan</label>
+        <textarea id="question" rows="1" maxlength="{{ max_length }}" required
+          placeholder="Tulis pertanyaan tentang dokumen"></textarea>
+        <button class="primary" type="submit">Lacak</button>
+        <div class="settings">
+          <fieldset class="segmented">
+            <legend>Retriever</legend>
+            {% for name in retrievers %}
+            <label><input type="radio" name="retriever" value="{{ name }}" {{ 'checked' if name == config.default_retriever }}><span>{{ {'bm25': 'BM25', 'semantic': 'Semantic', 'hybrid': 'Hybrid RRF'}[name] }}</span></label>
+            {% endfor %}
+          </fieldset>
+          <fieldset class="segmented">
+            <legend>Chunking</legend>
+            {% for name in strategies %}
+            <label><input type="radio" name="strategy" value="{{ name }}" {{ 'checked' if name == config.default_strategy }}><span>{{ name }}</span></label>
+            {% endfor %}
+          </fieldset>
+          <label class="inline-field">Top-K
+            <input id="top-k" type="number" min="1" max="20" value="{{ config.top_k }}" inputmode="numeric">
+          </label>
+        </div>
+      </form>
+
+      <div class="trace">
+        <article class="answer" aria-labelledby="answer-heading">
+          <h2 id="answer-heading">Coba tanyakan</h2>
+          <div id="answer" aria-live="polite"></div>
+        </article>
+        <section class="evidence" aria-labelledby="evidence-heading">
+          <div class="evidence-head">
+            <h2 id="evidence-heading">Bukti</h2>
+            <p class="key" id="score-key" hidden>
+              <span class="swatch bm25"></span>BM25
+              <span class="swatch semantic"></span>Semantic
+            </p>
+          </div>
+          <ol id="evidence"></ol>
+        </section>
+      </div>
+    </section>
+
+    <section id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+      <div class="map-layout">
+        <div class="map-main">
+          <div class="map-bar">
+            <fieldset class="segmented">
+              <legend>Chunking</legend>
+              {% for name in strategies %}
+              <label><input type="radio" name="map-strategy" value="{{ name }}" {{ 'checked' if name == config.default_strategy }}><span>{{ name }}</span></label>
+              {% endfor %}
+            </fieldset>
+            <p id="map-note" class="quiet"></p>
+          </div>
+          <svg id="map" viewBox="0 0 900 600" role="group" aria-label="Sebaran chunk dalam dua dimensi"></svg>
+        </div>
+        <aside class="map-side">
+          <h2>Topik</h2>
+          <ul id="legend"></ul>
+          <div id="map-detail" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="panel-eval" role="tabpanel" aria-labelledby="tab-eval" hidden>
+      <div class="eval-bar">
+        <p id="eval-lead" class="lead"></p>
+        <form id="eval-form">
+          <label class="inline-field">Top-K
+            <input id="eval-top-k" type="number" min="1" max="20" value="{{ config.top_k }}" inputmode="numeric">
+          </label>
+          <label class="check"><input id="eval-ablation" type="checkbox"> Bandingkan LSA 8, 12, 20</label>
+          <button class="primary" type="submit">Jalankan Benchmark Baru</button>
+        </form>
+      </div>
+      <div id="eval-table" class="table-scroll" tabindex="0" role="region" aria-label="Hasil benchmark"></div>
+      <div class="eval-foot">
+        <div class="reading">
+          <h2>Cara membaca</h2>
+          <p><strong>Recall</strong> mengukur bukti yang ditemukan di top-K. <strong>MRR</strong> mengukur seberapa atas bukti pertama muncul.</p>
+          <p><strong>Precision</strong> wajar rendah karena satu soal biasanya hanya punya 1 atau 2 chunk relevan.</p>
+          <p><strong>Keliru tolak</strong> adalah soal yang ada jawabannya tetapi ditolak, jadi makin rendah makin baik.</p>
+          <p><strong>Groundedness</strong> mendekati 1 karena kalimat disalin dari sumber. Ketepatan jawaban dilihat dari <strong>Bukti terjawab</strong>.</p>
+        </div>
+        <div class="history">
+          <h2>Riwayat</h2>
+          <ol id="history"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="notice">TraceRAG memerlukan JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,106 @@
+{
+  "name": "calibration_qa_v1",
+  "description": "Soal untuk menyetel ambang penolakan, terpisah dari golden_qa_v1.",
+  "questions": [
+    {
+      "id": "C01",
+      "question": "Apa rumus precision?",
+      "answerable": true,
+      "style": "direct",
+      "evidence": [
+        {
+          "doc_key": "02_ml_evaluation_metrics.md",
+          "page_num": 1,
+          "quote": "Rumusnya TP / (TP + FP)."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "question": "Apa fungsi discount factor gamma dalam MDP?",
+      "answerable": true,
+      "style": "direct",
+      "evidence": [
+        {
+          "doc_key": "04_reinforcement_learning_basics.md",
+          "page_num": 1,
+          "quote": "Gamma mendekati 0 membuat agen mementingkan reward segera, sedangkan gamma mendekati 1 membuat agen memperhitungkan reward yang jauh di masa depan."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "question": "Bagaimana cara menyalakan foreign key di SQLite?",
+      "answerable": true,
+      "style": "direct",
+      "evidence": [
+        {
+          "doc_key": "05_sqlite_indexing_internals.md",
+          "page_num": 1,
+          "quote": "Aplikasi perlu menjalankan `PRAGMA foreign_keys = ON` pada setiap koneksi."
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "question": "Kenapa metode pencarian berbasis vektor sering luput pada nomor versi?",
+      "answerable": true,
+      "style": "paraphrase",
+      "evidence": [
+        {
+          "doc_key": "01_rag_architecture.md",
+          "page_num": 1,
+          "quote": "istilah langka atau nomor versi sering terlewat karena maknanya tidak tertangkap baik oleh embedding."
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "question": "Bagaimana menghemat memori saat memproses berkas berukuran besar di Python?",
+      "answerable": true,
+      "style": "paraphrase",
+      "evidence": [
+        {
+          "doc_key": "07_python_performance_guide.pdf",
+          "page_num": 2,
+          "quote": "Generator menghasilkan nilai satu per satu sehingga hemat memori ketika membaca file besar."
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "question": "Apa ibu kota Australia?",
+      "answerable": false,
+      "style": "unanswerable",
+      "evidence": []
+    },
+    {
+      "id": "C07",
+      "question": "Bagaimana cara merawat kucing yang sedang sakit?",
+      "answerable": false,
+      "style": "unanswerable",
+      "evidence": []
+    },
+    {
+      "id": "C08",
+      "question": "Kapan waktu terbaik untuk memupuk tanaman cabai?",
+      "answerable": false,
+      "style": "unanswerable",
+      "evidence": []
+    },
+    {
+      "id": "C09",
+      "question": "Bagaimana cara membuat pod di Kubernetes?",
+      "answerable": false,
+      "style": "unanswerable",
+      "evidence": []
+    },
+    {
+      "id": "C10",
+      "question": "Apa perbedaan gerund dan infinitive dalam bahasa Inggris?",
+      "answerable": false,
+      "style": "unanswerable",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+flask>=3.1
+numpy>=2.0
+pypdf>=5.0
+scikit-learn>=1.5
+# Hanya untuk scripts/build_sample_pdf.py
+reportlab>=4.0
